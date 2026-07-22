@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Keyboard Distance Calculator</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --accent: #2563eb;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      margin: 0;
+    }
+
+    .container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #0f172a;
+    }
+
+    p.subtitle {
+      margin-top: -0.5rem;
+      margin-bottom: 1.25rem;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* Visually hidden but still available to screen readers.
+       display:none removes it from the accessibility tree in some
+       browser/AT combinations - this keeps it announced. */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-color);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .reset-btn {
+      margin-top: 1rem;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: var(--bg-color);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Keyboard Distance Calculator</h2>
+  <p class="subtitle">Tracks how far your fingers travel as you type, including corrections.</p>
+
+  <label for="input-text" class="sr-only">Type your text</label>
+  <textarea id="input-text" placeholder="Start typing here to calculate key-to-key finger distance..."></textarea>
+
+  <div class="stats-grid" aria-live="polite" aria-atomic="false">
+    <div class="stat-card">
+      <div class="stat-label">Key Units</div>
+      <div class="stat-value" id="dist-units">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Inches (Est.)</div>
+      <div class="stat-value" id="dist-inches">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Meters (Est.)</div>
+      <div class="stat-value" id="dist-meters">0</div>
+    </div>
+  </div>
+
+  <button type="button" class="reset-btn" id="reset-btn">Reset</button>
+</div>
+
+<script>
+(function () {
+  // Key positions in standard key-pitch units (1 unit = 19mm), relative
+  // to the '1' key at (0,0). Letter keys are stored lowercase only;
+  // input is lowercased before lookup so Shift+letter still resolves.
+  const keyMap = {
+    '`': [0, 0], '~': [0, 0],
+    '1': [1, 0], '!': [1, 0],
+    '2': [2, 0], '@': [2, 0],
+    '3': [3, 0], '#': [3, 0],
+    '4': [4, 0], '$': [4, 0],
+    '5': [5, 0], '%': [5, 0],
+    '6': [6, 0], '^': [6, 0],
+    '7': [7, 0], '&': [7, 0],
+    '8': [8, 0], '*': [8, 0],
+    '9': [9, 0], '(': [9, 0],
+    '0': [10, 0], ')': [10, 0],
+    '-': [11, 0], '_': [11, 0],
+    '=': [12, 0], '+': [12, 0],
+
+    'q': [1.5, 1], 'w': [2.5, 1], 'e': [3.5, 1], 'r': [4.5, 1], 't': [5.5, 1],
+    'y': [6.5, 1], 'u': [7.5, 1], 'i': [8.5, 1], 'o': [9.5, 1], 'p': [10.5, 1],
+    '[': [11.5, 1], '{': [11.5, 1],
+    ']': [12.5, 1], '}': [12.5, 1],
+
+    'a': [1.75, 2], 's': [2.75, 2], 'd': [3.75, 2], 'f': [4.75, 2], 'g': [5.75, 2],
+    'h': [6.75, 2], 'j': [7.75, 2], 'k': [8.75, 2], 'l': [9.75, 2],
+    ';': [10.75, 2], ':': [10.75, 2],
+    "'": [11.75, 2], '"': [11.75, 2],
+
+    'z': [2.25, 3], 'x': [3.25, 3], 'c': [4.25, 3], 'v': [5.25, 3], 'b': [6.25, 3],
+    'n': [7.25, 3], 'm': [8.25, 3],
+    ',': [9.25, 3], '<': [9.25, 3],
+    '.': [10.25, 3], '>': [10.25, 3],
+    '/': [11.25, 3], '?': [11.25, 3],
+
+    // Utility keys, approximate positions on a standard ANSI layout.
+    ' ': [6.25, 4],
+    'backspace': [13.5, 0],
+    'tab': [0.75, 1],
+    'enter': [13.25, 2]
+  };
+
+  const MM_PER_UNIT = 19;
+  const INCHES_PER_UNIT = 0.748031;
+
+  const textarea = document.getElementById('input-text');
+  const unitsEl = document.getElementById('dist-units');
+  const inchesEl = document.getElementById('dist-inches');
+  const metersEl = document.getElementById('dist-meters');
+  const resetBtn = document.getElementById('reset-btn');
+
+  // Running total, updated incrementally rather than recomputed from
+  // the whole textarea on every keystroke. This keeps cost proportional
+  // to the number of characters actually typed (or pasted) since the
+  // last update, not to the total length of the text so far.
+  let totalUnits = 0;
+  let lastPos = null;
+
+  function keyLookup(char) {
+    const lower = char.toLowerCase();
+    return keyMap.hasOwnProperty(lower) ? keyMap[lower] : null;
+  }
+
+  function addSegment(pos) {
+    if (lastPos) {
+      const dx = pos[0] - lastPos[0];
+      const dy = pos[1] - lastPos[1];
+      totalUnits += Math.sqrt(dx * dx + dy * dy);
+    }
+    lastPos = pos;
+  }
+
+  function render() {
+    const inches = totalUnits * INCHES_PER_UNIT;
+    const meters = (totalUnits * MM_PER_UNIT) / 1000;
+    unitsEl.textContent = totalUnits.toFixed(1);
+    inchesEl.textContent = inches.toFixed(1);
+    metersEl.textContent = meters.toFixed(2);
+  }
+
+  // beforeinput fires with the actual edit (insertText, deleteContentBackward,
+  // insertFromPaste, insertLineBreak, ...) before the DOM updates, so we can
+  // add real travel cost for backspace/enter/paste instead of only ever
+  // recomputing forward motion across the current string contents.
+  textarea.addEventListener('beforeinput', (e) => {
+    switch (e.inputType) {
+      case 'insertText':
+      case 'insertCompositionText': {
+        if (e.data) {
+          for (const char of e.data) {
+            const pos = keyLookup(char);
+            if (pos) addSegment(pos);
+          }
+        }
+        break;
+      }
+      case 'insertFromPaste': {
+        // In practice Chromium delivers pasted text via e.data, not
+        // e.dataTransfer, despite some docs suggesting otherwise -
+        // checked directly against real paste behavior. Fall back to
+        // dataTransfer for engines that do populate it.
+        const pasted = e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || '';
+        for (const char of pasted) {
+          const pos = keyLookup(char);
+          if (pos) addSegment(pos);
+        }
+        break;
+      }
+      case 'insertLineBreak':
+        addSegment(keyMap['enter']);
+        break;
+      case 'deleteContentBackward':
+      case 'deleteWordBackward':
+      case 'deleteSoftLineBackward':
+        addSegment(keyMap['backspace']);
+        break;
+      // Forward deletes, cut, and other input types are left uncounted
+      // for now rather than guessed at, since they don't reliably map
+      // to a single physical keystroke.
+      default:
+        break;
+    }
+    render();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    textarea.value = '';
+    totalUnits = 0;
+    lastPos = null;
+    render();
+    textarea.focus();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
