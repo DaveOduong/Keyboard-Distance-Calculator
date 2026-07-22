@@ -1,25 +1,25 @@
-# ⌨️ Keyboard Distance Calculator
+# Keyboard Distance Calculator
 
 A lightweight web application that estimates how far your fingers travel while typing on a standard ANSI keyboard. As you type, the calculator measures the distance between consecutive keys and displays the total in keyboard units, inches, and meters.
 
 ---
 
-## 📖 Overview
+## Overview
 
 The Keyboard Distance Calculator tracks finger movement across a keyboard by assigning every key a position on a virtual keyboard grid. Every time you press a key, the program calculates the straight-line (Euclidean) distance from the previous key to the current one.
 
 Unlike simple character counters, this application also tracks:
 
-- ⌫ Backspace usage
-- ↵ Enter key presses
-- 📋 Pasted text
-- 🔠 Uppercase and lowercase letters
+-  Backspace usage
+-  Enter key presses
+-  Pasted text
+-  Uppercase and lowercase letters
 
 This provides a more realistic estimate of total finger movement while typing.
 
 ---
 
-## ✨ Features
+## Features
 
 - Real-time keyboard distance calculation
 - Estimates distance in:
@@ -36,7 +36,7 @@ This provides a more realistic estimate of total finger movement while typing.
 
 ---
 
-## 🛠 Technologies Used
+## Technologies Used
 
 - HTML5
 - CSS3
@@ -46,7 +46,7 @@ No frameworks or dependencies are required.
 
 ---
 
-## 📐 How It Works
+## How It Works
 
 Each keyboard key is assigned an `(x, y)` coordinate representing its physical position.
 
@@ -67,7 +67,7 @@ using an estimated key pitch of **19 mm** per key unit.
 
 ---
 
-## 📊 Measurements
+## Measurements
 
 | Measurement | Description |
 |------------|-------------|
@@ -77,7 +77,7 @@ using an estimated key pitch of **19 mm** per key unit.
 
 ---
 
-## ⌨ Supported Inputs
+## Supported Inputs
 
 - Letters (A–Z)
 - Numbers (0–9)
@@ -89,7 +89,7 @@ using an estimated key pitch of **19 mm** per key unit.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 KeyboardDistanceCalculator/
@@ -100,7 +100,7 @@ KeyboardDistanceCalculator/
 
 ---
 
-## 🚀 Running the Project
+## Running the Project
 
 1. Download the project.
 2. Open `index.html` in any modern web browser.
@@ -111,7 +111,7 @@ No installation or internet connection is required.
 
 ---
 
-## 🎯 Example
+## Example
 
 Typing:
 
@@ -129,7 +129,7 @@ and display the estimated finger travel.
 
 ---
 
-## 💡 Possible Future Improvements
+## Possible Future Improvements
 
 - Support different keyboard layouts (ISO, ANSI, AZERTY, DVORAK, Colemak)
 - Separate left-hand and right-hand statistics
@@ -144,7 +144,7 @@ and display the estimated finger travel.
 
 ---
 
-## 🎓 Educational Value
+## Educational Value
 
 This project demonstrates concepts including:
 
@@ -159,12 +159,12 @@ This project demonstrates concepts including:
 
 ---
 
-## 📄 License
+## License
 
 This project is free to use for educational and personal purposes.
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 Created as a web-based JavaScript project demonstrating real-time keyboard movement analysis and distance estimation.
